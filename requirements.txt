@@ -1,0 +1,9 @@
+numpy>=1.24,<2.3
+scipy>=1.10
+Pillow>=10
+opencv-python-headless>=4.8
+numba>=0.59
+pandas>=2.0
+scikit-image>=0.21
+
+matplotlib>=3.7

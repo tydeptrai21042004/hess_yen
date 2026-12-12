@@ -1,0 +1,4 @@
+experiment,status,rows,error_rows
+E01,completed,50.0,0.0
+E02,completed,30.0,0.0
+E06,completed,,

@@ -1,0 +1,22 @@
+{'structural_checks': 'PASS', 'test_host': 'synthetic uniform random RGB', 'q_blocks': 295, 'h_blocks': 729, 'psnr_rgb_db': 66.95693541424004, 'nc_binary_cosine': 1.0, 'bit_errors': 0, 'ber': 0.0}
+airplane Cc.logo.circle {'nc': 1.0, 'ber': 0.0, 'bit_errors': 0} Q/H 304 720
+airplane wm {'nc': 1.0, 'ber': 0.0, 'bit_errors': 0} Q/H 302 722
+butfly Cc.logo.circle {'nc': 0.9690255733380786, 'ber': 0.0400390625, 'bit_errors': 41} Q/H 387 637
+butfly wm {'nc': 0.9642067016695776, 'ber': 0.03515625, 'bit_errors': 36} Q/H 365 659
+house Cc.logo.circle {'nc': 0.9955190215187568, 'ber': 0.005859375, 'bit_errors': 6} Q/H 314 710
+house wm {'nc': 0.9960784162656541, 'ber': 0.00390625, 'bit_errors': 4} Q/H 311 713
+Girl Cc.logo.circle {'nc': 0.9528888868066037, 'ber': 0.060546875, 'bit_errors': 62} Q/H 419 605
+Girl wm {'nc': 0.9381470610839133, 'ber': 0.060546875, 'bit_errors': 62} Q/H 421 603
+manhatan Cc.logo.circle {'nc': 0.9511955993143085, 'ber': 0.0625, 'bit_errors': 64} Q/H 422 602
+manhatan wm {'nc': 0.9428910606795694, 'ber': 0.0556640625, 'bit_errors': 57} Q/H 441 583
+milkdrop Cc.logo.circle {'nc': 0.9683962922985965, 'ber': 0.041015625, 'bit_errors': 42} Q/H 406 618
+milkdrop wm {'nc': 0.9686293130146945, 'ber': 0.03125, 'bit_errors': 32} Q/H 386 638
+pepper Cc.logo.circle {'nc': 0.9797887500115714, 'ber': 0.0263671875, 'bit_errors': 27} Q/H 375 649
+pepper wm {'nc': 0.9706457925636008, 'ber': 0.029296875, 'bit_errors': 30} Q/H 369 655
+safari Cc.logo.circle {'nc': 0.980445034816467, 'ber': 0.025390625, 'bit_errors': 26} Q/H 378 646
+safari wm {'nc': 0.98030664416199, 'ber': 0.01953125, 'bit_errors': 20} Q/H 363 661
+sailboat Cc.logo.circle {'nc': 0.9932709516081173, 'ber': 0.0087890625, 'bit_errors': 9} Q/H 296 728
+sailboat wm {'nc': 0.9872057941953825, 'ber': 0.0126953125, 'bit_errors': 13} Q/H 306 718
+tiffany Cc.logo.circle {'nc': 1.0, 'ber': 0.0, 'bit_errors': 0} Q/H 285 739
+tiffany wm {'nc': 1.0, 'ber': 0.0, 'bit_errors': 0} Q/H 288 736
+PASS structural checks; nonzero decoding errors are reported, not suppressed.

@@ -1,0 +1,62 @@
+id,family,setting
+0,clean,clean
+1,JPEG,jpeg90
+2,JPEG,jpeg70
+3,JPEG,jpeg50
+4,JPEG2000,jp2_3
+5,JPEG2000,jp2_7
+6,JPEG2000,jp2_10
+7,WebP,webp90
+8,WebP,webp70
+9,WebP,webp50
+10,Bit depth,bit7
+11,Bit depth,bit6
+12,Bit depth,bit5
+13,Gaussian noise,gn_0.001
+14,Gaussian noise,gn_0.005
+15,Gaussian noise,gn_0.05
+16,Impulse noise,sp_0.001
+17,Impulse noise,sp_0.005
+18,Impulse noise,sp_0.01
+19,Speckle,spkl_0.001
+20,Speckle,spkl_0.005
+21,Speckle,spkl_0.01
+22,Poisson,poisson255
+23,Poisson,poisson128
+24,Poisson,poisson64
+25,Median,median3
+26,Median,median5
+27,Median,median7
+28,Average,average3
+29,Average,average5
+30,Lowpass,lowpass5
+31,Motion,motion3
+32,Motion,motion5
+33,Motion,motion7
+34,Gaussian blur,blur0.5
+35,Gaussian blur,blur1
+36,Gaussian blur,blur1.5
+37,Rotation,rotation-5
+38,Rotation,rotation-3
+39,Rotation,rotation-1
+40,Rotation,rotation1
+41,Rotation,rotation3
+42,Rotation,rotation5
+43,Scaling,scale0.5
+44,Scaling,scale0.8
+45,Scaling,scale2
+46,Crop,crop10
+47,Crop,crop20
+48,Crop,crop30
+49,Shear,shear0.03
+50,Shear,shear0.10
+51,Translation,translate5_5
+52,Translation,translate10_0
+53,Occlusion,occlude25
+54,Occlusion,border16
+55,Photometric,sharp1.5
+56,Photometric,brightness0.9
+57,Photometric,contrast0.9
+58,Photometric,hist_eq
+59,Photometric,gamma0.8
+60,Combined,jp2_7+rotation5
