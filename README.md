@@ -1,12 +1,12 @@
 # Manuscript dual-domain Hessenberg watermarking
 
-The sole active proposal is `methods/proposed.py`, implementing equations (1)–(15) of *An improved embedding algorithm for color image watermarking using Hessenberg decomposition*. The older IWT/SVD and distributed IWT–Hess–SVD authentication proposals are archived in `methods/legacy_proposed*.py` and accessible through `legacy_main.py`, `legacy_cli.py`, `legacy_configs/` and `LEGACY_README.md`. Historical outputs must not be mixed with active results.
+The sole active proposal is `methods/proposed.py`, an RGB-array adapter of the supplied `Hess_new_SHA_edit.py`. The unmodified reference is included at `tests/reference_hess_sha.py`. The older IWT/SVD and authentication proposals remain archived in `methods/legacy_proposed*.py` and accessible via `legacy_main.py`; historical outputs (including `validation/smoke_*.csv`) must not be mixed with this version.
 
 ## Algorithm and conventions
 
-Blue channel, 4×4 blocks, 32×32 binary watermark (1024 bits), Arnold scrambling, SHA-256 keyed block placement, original Q/H candidate rules, floating-point minimum squared Frobenius distortion (ties select H), one auxiliary flag per bit (0=Q, 1=H). Parameters frozen at q=17.528, m_Q=0.0088, m_H=0.300. No IWT, SVD, authentication, error correction, redundancy or post-embedding repair in the proposal. Q-only and H-only are ablation controls.
+Blue channel, 4×4 blocks, 32×32 binary watermark (1,024 bits), 10 Arnold iterations with the reference row/column convention, SHA-512 seeded logistic-map placement (r=3.99, 100 warmup steps, NumPy argsort), reference key `KB123`, T=0.04, q=25. Every bit is repeated five times, producing 5,120 unique block positions and flags (0=Q, 1=H). Both candidate modifications are unconditional, with the exact reference piecewise H update and minimum floating-point MSE selection (ties select Q). Clip to [0,255], then round. Extraction uses the reference threshold rules, groups five consecutive repeated bits, applies majority voting, and inverts Arnold scrambling. No IWT, SVD, conditional safety margin, tuning, authentication or repair. Q-only and H-only are ablation controls.
 
-This is an equation-level reimplementation, not the original authors' code. Unspecified details use hash-ranked block indices, UTF-8 key serialization, seven Arnold iterations, nearest integer rounding/clipping, nearest-neighbor watermark resizing and threshold >=128. RGB PSNR/SSIM and binary cosine NC are used; zero/zero NC is 1, zero/nonzero is 0. Clean extraction errors are possible; no claim of identical manuscript results is made. The original parameter search is not rerun; published final parameters are used directly.
+The active dataset and CLI use OpenCV decoding, grayscale conversion and nearest-neighbor resizing, threshold >127, as in the supplied script. RGB PSNR/SSIM and binary cosine NC are used; zero/zero NC is 1, zero/nonzero is 0. The adapter fails explicitly on embedding exceptions rather than silently dropping flags (which would corrupt the reference's positional correspondence). Extraction retains the reference's zero-bit fallback. Larger or smaller square watermarks are capacity-study extensions; the supplied file itself fixes size at 32. The reference key is a reproducibility setting, not a security claim.
 
 ## Run
 
@@ -18,7 +18,7 @@ python main.py --profile full --workers 4
 python main.py --profile full --experiment E01,E02,E06 --out results/reviewer --workers 4
 ```
 
-`run_all.sh` and `run_smoke.sh` use the active runner. `--list` lists supported stages, `--dry-run` shows the protocol, `--sizes 32,64` overrides the binary watermark size, and `--resume` is automatic for identical protocols. Use a new output folder when changing the protocol. CSV and ZIP output; no plots in the active runner (`--no-plots` accepted for compatibility). Full and pilot use the ten manuscript hosts and both watermarks; extended adds three test hosts and additional attacks; smoke uses two hosts, one watermark and five conditions including clean. Capacity defaults to sizes 16,32,64,128. The theoretical limit is 128×128 bits for a 512×512 host.
+`run_all.sh` and `run_smoke.sh` use the active runner. `--list` lists supported stages, `--dry-run` shows the protocol, `--sizes 16,32,57` overrides the binary watermark size, and `--resume` is automatic for identical protocols. Use a new output folder when changing the protocol. CSV and ZIP output; no plots in the active runner (`--no-plots` accepted for compatibility). Full and pilot use the ten manuscript hosts and both watermarks; extended adds three test hosts and additional attacks; smoke uses two hosts, the nonconstant `wm.png` watermark and five conditions including clean. Full profiles retain both dataset watermarks; `payload_ones` and `degenerate_payload` label constant inputs in result rows, and a warning is printed. `Cc.logo.circle.png` becomes all-zero at 32×32 under the reference OpenCV decoding. Its NC is not meaningful as a robustness measure; do not use pooled results including that payload as evidence of robustness. Capacity defaults to sizes 16,32,57. With fivefold repetition, a 512×512 host has 16,384 blocks and at most 3,276 information bits (57×57 square). 64×64 and 128×128 are invalid.
 
 | Stage | Content |
 |---|---|
@@ -42,8 +42,10 @@ Attack conventions are documented in `framework/manuscript_benchmark.py` and `fr
 ## Standalone CLI
 
 ```bash
-python cli.py embed --image data/host/airplane.bmp --watermark data/watermark/wm.png --metadata flags.npz --output watermarked.png --key example-key
-python cli.py extract --image watermarked.png --metadata flags.npz --output recovered.png --key example-key
+python cli.py embed --image data/host/airplane.bmp --watermark data/watermark/wm.png --metadata flags.npz --output watermarked.png --key KB123
+python cli.py extract --image watermarked.png --metadata flags.npz --output recovered.png --key KB123
 ```
 
-Metadata stores the auxiliary flags, dimensions, watermark size, parameters and iteration count, not the original host/watermark or key. Extraction is semi-blind, not authenticated.
+Metadata stores the algorithm version, repeated-bit flags, dimensions, watermark size, parameters and iteration count, not the original host/watermark or key. Extraction is semi-blind, not authenticated.
+
+Old flags and checkpoints cannot be reused. `python main.py --validate` compares exact output pixels, flags and recovered watermarks against the supplied script and checks representative attacked images. See `PROPOSAL_REFERENCE_PATCH.md` for validation scope.

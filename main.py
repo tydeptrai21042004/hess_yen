@@ -15,12 +15,17 @@ EXPERIMENTS={'E01':'main','E02':'ablation','E03':'capacity','E06':'mathematical'
 
 
 def run(a):
-    hosts,wms=load(a.data)
+    hosts,wms=load(a.data, reference_decode=True)
     selected=tuple(PAPER_HOSTS if a.profile!='smoke' else ('airplane','Girl'))
     if a.profile=='extended': selected=tuple(sorted(set(PAPER_HOSTS)|{'athens','baboon','lenna'}))
-    if a.profile=='smoke':wms=dict(list(wms.items())[:1])
+    if a.profile=='smoke':wms={'wm':wms['wm']}
     sizes=[int(n) for n in a.sizes.split(',')] if a.sizes else [32]
-    if not sizes or len(sizes)!=len(set(sizes)) or not all(1<=n<=128 for n in sizes):raise ValueError('Binary sizes must be in 1..128 for 512x512 hosts')
+    max_size=min(int(prop.capacity_bits(*hosts[h].shape[:2])**0.5) for h in selected)
+    if not sizes or len(sizes)!=len(set(sizes)) or not all(1<=n<=max_size for n in sizes):raise ValueError(f'Binary sizes must be in 1..{max_size} with fivefold redundancy')
+    for wn,wm in wms.items():
+        for n in sorted(set(sizes+([16,32,max_size] if not a.sizes else []))):
+            w=binary_watermark(wm,n)
+            if w.min()==w.max():print(f'WARNING: {wn} at {n}x{n} is a constant binary payload under reference preprocessing; NC is not a meaningful robustness test for this case.',file=sys.stderr)
     workers=a.workers or (1 if a.profile=='smoke' else 4)
     if workers<1:raise ValueError('workers must be positive')
     ids=a.experiment.upper().split(',') if a.experiment else (['E01','E02','E06'] if a.profile=='smoke' else list(EXPERIMENTS))
@@ -33,7 +38,7 @@ def run(a):
     if a.profile=='extended':single=list(dict.fromkeys(single+[x for x in ATTACKS if x!='clean' and '+' not in x]))
     combo=list(COMBINED) if a.profile!='smoke' else [COMBINED[0]]
     out=Path(a.out or ROOT/'results'/a.profile).resolve()
-    plan=dict(method='manuscript_dual_hessenberg',parameters=asdict(prop.DEFAULT),iterations=ITERATIONS,key=KEY,baseline_parameters=BASE_PARAMS,profile=a.profile,hosts=list(selected),watermarks=list(wms),sizes=sizes,experiments=ids,single_attacks=single,combined_attacks=combo,dataset_sha256=fingerprint(a.data),algorithm_version=digest([(str(p.relative_to(ROOT)),p.read_text()) for p in [ROOT/'main.py',*sorted((ROOT/'methods').glob('*.py')),*sorted((ROOT/'framework').glob('*.py'))]]))
+    plan=dict(method=prop.ALGORITHM_ID,capacity_sizes=([16,32,max_size] if not a.sizes else sizes),parameters=asdict(prop.DEFAULT),iterations=ITERATIONS,key=KEY,baseline_parameters=BASE_PARAMS,profile=a.profile,hosts=list(selected),watermarks=list(wms),sizes=sizes,experiments=ids,single_attacks=single,combined_attacks=combo,dataset_sha256=fingerprint(a.data),algorithm_version=digest([(str(p.relative_to(ROOT)),p.read_text()) for p in [ROOT/'main.py',*sorted((ROOT/'methods').glob('*.py')),*sorted((ROOT/'framework').glob('*.py'))]]))
     if a.dry_run:print(json.dumps(plan,indent=2));return
     out.mkdir(parents=True,exist_ok=True);manifest=out/'protocol.json'
     if manifest.exists() and json.loads(manifest.read_text())!=plan:raise ValueError('Protocol changed: use a new --out directory')
@@ -61,7 +66,7 @@ def run(a):
             atomic_csv(folder/'block_distortion.csv',rows);d=pd.DataFrame(rows);atomic_csv(folder/'results.csv',d.groupby(['host','watermark','n']).agg(q_fraction=('flag',lambda x:float((x==0).mean())),h_fraction=('flag','mean'),mean_q_distortion=('d_q','mean'),mean_h_distortion=('d_h','mean'),mean_selected_distortion=('d_selected','mean'),mean_quantized_distortion=('d_quantized','mean'),max_h_distortion=('d_h','max')).reset_index());stages.append(dict(experiment=eid,status='completed'));continue
         methods=MAIN if eid=='E01' else ABLATIONS if eid=='E02' else ('proposed',) if eid=='E03' else MAIN
         attacks=['clean',*single,*combo] if eid in ('E01','E02') else ['clean',*combo] if eid=='E13' else ['clean',*SPATIAL_CROPS] if eid=='E22' else ['clean',*single]
-        ns=[16,32,64,128] if eid=='E03' and not a.sizes else sizes
+        ns=[16,32,max_size] if eid=='E03' and not a.sizes else sizes
         if a.profile=='smoke' and eid=='E22':attacks=['clean','cornerloss_tl_25','windowcrop_tl_25']
         cases=folder/'cases';cases.mkdir(exist_ok=True);tasks=[]
         for h in selected:

@@ -9,12 +9,20 @@ from methods.transforms import gray_watermark
 from framework.attacks import TRAIN, TEST
 
 
-def load(path='data'):
+def load(path='data', *, reference_decode=False):
     path = Path(path)
     hosts, wms = {}, {}
     def add(name, contents):
         p = Path(name)
         if p.suffix.lower() not in ('.bmp','.png','.jpg','.jpeg'):
+            return
+        if reference_decode:
+            import cv2
+            buf = np.frombuffer(contents, dtype=np.uint8)
+            if p.parts[0] in ('host','host_train'):
+                hosts[p.stem] = cv2.cvtColor(cv2.imdecode(buf, cv2.IMREAD_COLOR), cv2.COLOR_BGR2RGB)
+            elif p.parts[0] == 'watermark':
+                wms[p.stem] = Image.fromarray(cv2.imdecode(buf, cv2.IMREAD_GRAYSCALE))
             return
         with Image.open(io.BytesIO(contents)) as image:
             if p.parts[0] in ('host','host_train'):

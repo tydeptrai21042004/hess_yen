@@ -1,3 +1,5 @@
+> Historical legacy protocol only. This document describes the archived IWT–Schur–SVD method, not the active Hessenberg proposal. See `README.md` and `PROPOSAL_REFERENCE_PATCH.md` for the corrected active protocol.
+
 # Image watermarking: experimental revision
 
 One proposal method: IWT–Schur–SVD grayscale watermark payload plus distortion-aware Givens authentication, HMAC-SHA256 (128-bit tag), BCH coding (255 carriers), and a fixed rotation search. The verified rotation correction is now applied to the payload as well as authentication. No attack identity or original watermark is supplied to the extractor. This is an auxiliary-metadata-based, not blind, method. HMAC is symmetric authentication, not a public-key signature or proof of complete content integrity.

@@ -13,8 +13,8 @@ from framework.attacks import distort, case_seed, ATTACKS, SPATIAL_CROPS
 from framework.storage import atomic_csv
 
 PAPER_HOSTS = ('airplane','butfly','house','Girl','manhatan','milkdrop','pepper','safari','sailboat','tiffany')
-KEY = 'public-manuscript-benchmark-key'
-ITERATIONS = 7
+KEY = prop.PRIVATE_KEY
+ITERATIONS = prop.ARNOLD_ITER
 BASELINES = ('liu_tan_2002','ganic_eskicioglu_2005','luo_2021','moulick_2016')
 # Frozen original repository settings at n=64, explicitly adapted to binary n=32.
 # These are not the four methods [9], [11], [21], [31] in the manuscript.
@@ -27,7 +27,8 @@ COMBINED = ('jp2_7+scale0.5','jp2_7+roundtrip10','scale0.5+blur0.5','sharp0.5+jp
 
 
 def binary_watermark(image,n):
-    return (np.asarray(image.resize((n,n),Image.Resampling.NEAREST)) >= 128).astype(np.uint8)
+    import cv2
+    return (cv2.resize(np.asarray(image), (n,n), interpolation=cv2.INTER_NEAREST) > 127).astype(np.uint8)
 
 
 def apply_attack(im,attack,seed):
@@ -55,7 +56,8 @@ def evaluate_case(task):
     h,im,wn,wm,n,methods,attacks,output=task
     w=binary_watermark(wm,n); wf=w.astype(float)*255; rows=[]
     for method in methods:
-        common=dict(host=h,watermark=wn,n=n,method=method,payload_bits=n*n)
+        common=dict(host=h,watermark=wn,n=n,method=method,payload_bits=n*n,
+                    payload_ones=int(w.sum()),degenerate_payload=bool(w.min()==w.max()))
         p=prop.DEFAULT; diagnostics=[]
         try:
             t=time.perf_counter()
@@ -67,7 +69,9 @@ def evaluate_case(task):
             em=(time.perf_counter()-t)*1000
             fields=dict(psnr=psnr(im,marked),ssim=float(structural_similarity(im,marked,channel_axis=2,data_range=255)),embed_ms=em,
                 q_blocks=int(np.sum(flags==0)) if flags is not None else None,h_blocks=int(np.sum(flags==1)) if flags is not None else None,
-                flag_bits=int(flags.size) if flags is not None else None)
+                flag_bits=int(flags.size) if flags is not None else None,
+                embedded_bits=int(flags.size) if flags is not None else None,
+                redundancy=p.redundancy if flags is not None else None)
         except Exception as e:
             rows.extend(dict(common,attack=a,status='method_error',error=f'{type(e).__name__}: {e}') for a in attacks);continue
         for a in attacks:
